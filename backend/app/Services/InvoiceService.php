@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ItemStatus;
+use App\Enums\PaymentStatus;
 use App\Enums\ProcessingStatus;
 use App\Models\Invoice;
 use App\Models\Order;
@@ -102,7 +103,9 @@ class InvoiceService
     /** Путь к PDF; файл собирается один раз на версию счёта. */
     public function pdfPath(Invoice $invoice): string
     {
-        $path = "invoices/{$invoice->id}-v{$invoice->version}.pdf";
+        // Строка об оплате в PDF зависит от текущей оплаты, поэтому она входит в ключ кэша.
+        $order = $invoice->order;
+        $path = sprintf('invoices/%d-v%d-%s-%d.pdf', $invoice->id, $invoice->version, $order->payment_status->value, $order->paid_kopecks);
         $disk = Storage::disk('local');
         if (! $disk->exists($path)) {
             $disk->put($path, $this->render($invoice));
@@ -120,6 +123,7 @@ class InvoiceService
             'payer' => $order->payer,
             'supplier' => self::SUPPLIER,
             'eta' => $this->longestEta($invoice->items_snapshot),
+            'paymentLine' => $this->paymentLine($order, $invoice),
         ])->render();
 
         $mpdf = new Mpdf([
@@ -142,6 +146,22 @@ class InvoiceService
         $mpdf->WriteHTML($html);
 
         return $mpdf->Output('', 'S');
+    }
+
+    /** Строка «Статус оплаты» в счёте — с учётом уже полученных и зачтённых денег. */
+    public function paymentLine(Order $order, Invoice $invoice): string
+    {
+        $paid = $order->paid_kopecks;
+        $total = $invoice->total_kopecks;
+
+        return match (true) {
+            $order->payment_status === PaymentStatus::Refunded => 'возвращено '.Ru::money($paid),
+            $invoice->is_preliminary && $paid > 0 => 'получено '.Ru::money($paid).', будет зачтено в окончательный счёт',
+            $invoice->is_preliminary => 'оплата не нужна до подтверждения заказа',
+            $paid >= $total && $paid > 0 => 'оплачено полностью ('.Ru::money($paid).')',
+            $paid > 0 => 'оплачено '.Ru::money($paid).', осталось '.Ru::money($total - $paid),
+            default => 'не оплачено',
+        };
     }
 
     public function longestEta(array $items): ?string

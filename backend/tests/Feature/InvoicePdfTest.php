@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Order;
+use App\Services\OrderService;
 use Smalot\PdfParser\Parser;
 
 it('формирует PDF-счёт по учебной заявке', function () {
@@ -26,4 +28,25 @@ it('окончательный счёт после подтверждения', 
     $flat = preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", ' ', (new Parser)->parseContent($content)->getText()));
 
     expect($flat)->toContain('Итого к оплате')->toContain('138 346,00')->not->toContain('Предварительный');
+});
+
+function pdfText(string $token): string
+{
+    $content = test()->get('/api/orders/'.$token.'/invoice.pdf')->assertOk()->streamedContent();
+
+    return preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", ' ', (new Parser)->parseContent($content)->getText()));
+}
+
+it('строка оплаты в PDF следует за оплатой и откатом', function () {
+    $s = app(OrderService::class);
+    $order = Order::where('public_token', token(5))->first();
+
+    expect(pdfText(token(5)))->toContain('Статус оплаты: не оплачено');
+
+    $order = $s->setPaid($order, 5000000);
+    expect(pdfText(token(5)))->toContain('оплачено 50 000,00 ₽, осталось 88 346,00 ₽');
+
+    $s->rollbackToOffer($order, 'проверка');
+    expect(pdfText(token(5)))->toContain('Предварительный')
+        ->toContain('получено 50 000,00 ₽, будет зачтено в окончательный счёт');
 });

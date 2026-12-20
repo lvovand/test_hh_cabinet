@@ -79,7 +79,7 @@
     @if ($eta)
         <div class="note">Срок отгрузки всего заказа: {{ $eta }}.</div>
     @endif
-    <div class="note">Статус оплаты: {{ mb_strtolower($order->payment_status->label()) }}.</div>
+    <div class="note">Статус оплаты: {{ $paymentLine }}.</div>
 
     @if (count($invoice->excluded_snapshot))
         <div class="out">
