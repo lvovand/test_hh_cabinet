@@ -1,0 +1,190 @@
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+
+/* Направление «Инженерный»: цвета наружной (рыжей) и внутренней (серой) канализационной трубы. */
+:root {
+  --paper: #f4f5f3;
+  --surface: #ffffff;
+  --graphite: #1d2327;
+  --muted: #58626a;
+  --pipe-grey: #7a848a;
+  --pipe-grey-light: #b9c0c4;
+  --line: #d5d9d7;
+  --line-soft: #e6e9e7;
+  --pipe-orange: #d2561c;
+  --pipe-orange-hover: #b94a15;
+  --pipe-orange-text: #a9420f;
+  --orange-wash: #fbede5;
+  --steel-blue: #2c5a85;
+  --steel-wash: #e8eef4;
+  --ok-green: #2e7a4e;
+  --ok-wash: #e6f2ea;
+  --hatch: repeating-linear-gradient(-45deg, #fff 0 5px, #e1e5e3 5px 6.5px);
+
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  --r-s: 4px;
+  --r-m: 8px;
+  --gutter: 24px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 16px;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--graphite);
+  font: 400 16px/1.5 var(--sans);
+}
+
+a {
+  color: var(--steel-blue);
+  text-underline-offset: 3px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--steel-blue);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 0.875em;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Кнопки */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--r-s);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--graphite);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.btn:hover {
+  border-color: var(--pipe-grey);
+}
+.btn-main {
+  background: var(--pipe-orange);
+  border-color: var(--pipe-orange);
+  color: #fff;
+}
+.btn-main:hover {
+  background: var(--pipe-orange-hover);
+  border-color: var(--pipe-orange-hover);
+}
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  background: #eceeed;
+  border-color: #eceeed;
+  color: var(--pipe-grey);
+  cursor: not-allowed;
+}
+.btn-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--steel-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+}
+.btn-link:disabled {
+  color: var(--pipe-grey);
+  cursor: wait;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  padding: 20px;
+}
+
+/* Однократная подсветка обновлённого блока после действия покупателя */
+@keyframes flash {
+  from {
+    box-shadow: 0 0 0 3px rgba(44, 90, 133, 0.35);
+  }
+  to {
+    box-shadow: 0 0 0 3px rgba(44, 90, 133, 0);
+  }
+}
+.flash {
+  animation: flash 0.6s ease-out;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --gutter: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
