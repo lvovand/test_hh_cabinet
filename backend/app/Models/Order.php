@@ -18,6 +18,8 @@ class Order extends Model
     protected $casts = [
         'processing_status' => ProcessingStatus::class,
         'payment_status' => PaymentStatus::class,
+        'status_before_cancel' => ProcessingStatus::class,
+        'payment_before_cancel' => PaymentStatus::class,
         'paid_kopecks' => 'integer',
         'demo_scenario' => 'integer',
         'shipped_at' => 'datetime',

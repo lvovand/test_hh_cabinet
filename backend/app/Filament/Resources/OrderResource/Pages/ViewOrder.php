@@ -78,6 +78,15 @@ class ViewOrder extends ViewRecord
                 ));
         }
 
+        if ($order->processing_status === S::Cancelled) {
+            $back = $order->status_before_cancel ?? S::Matching;
+            $actions[] = Actions\Action::make('restore')->label('Восстановить заявку')->icon('heroicon-o-arrow-uturn-left')
+                ->requiresConfirmation()
+                ->modalHeading('Восстановить заявку?')
+                ->modalDescription("Заявка вернётся в статус «{$back->label()}». Покупатель увидит это в истории.")
+                ->action(fn () => $this->run(fn (OrderService $s) => $s->restore($order), 'Заявка восстановлена'));
+        }
+
         $actions[] = Actions\EditAction::make()->label('Контакты менеджера')->color('gray');
         $actions[] = Actions\Action::make('buyer')->label('Кабинет покупателя')->color('gray')
             ->icon('heroicon-o-arrow-top-right-on-square')->url($order->buyerUrl(), true);

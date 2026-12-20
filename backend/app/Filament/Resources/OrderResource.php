@@ -17,6 +17,7 @@ use Filament\Infolists\Infolist;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class OrderResource extends Resource
 {
@@ -116,7 +117,7 @@ class OrderResource extends Resource
                 Tables\Actions\Action::make('buyer')->label('Кабинет')->icon('heroicon-o-arrow-top-right-on-square')
                     ->url(fn (Order $r) => $r->buyerUrl(), true),
             ])
-            ->modifyQueryUsing(fn (\Illuminate\Database\Eloquent\Builder $query) => $query->with(['items', 'payer']));
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['items', 'payer']));
     }
 
     public static function getRelations(): array

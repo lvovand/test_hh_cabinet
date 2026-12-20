@@ -91,6 +91,8 @@ class OrderService
                     throw new DomainError('Укажите причину отмены.');
                 }
                 $order->cancel_reason = $reason;
+                $order->status_before_cancel = $order->processing_status;
+                $order->payment_before_cancel = $order->payment_status;
                 if ($order->paid_kopecks > 0) {
                     $order->payment_status = PaymentStatus::Refunded;
                 } else {
@@ -118,6 +120,55 @@ class OrderService
 
             return $this->sync($order, recalc: false);
         });
+    }
+
+    /** Менеджер восстанавливает отменённую заявку в статус, из которого её отменили. */
+    public function restore(Order $order): Order
+    {
+        return DB::transaction(function () use ($order) {
+            if ($order->processing_status !== S::Cancelled) {
+                throw new DomainError('Восстановить можно только отменённую заявку.');
+            }
+            $to = $order->status_before_cancel ?? S::Matching;
+            $order->processing_status = $to;
+            $order->payment_status = $order->payment_before_cancel
+                ?? ($to->isConfirmed() ? PaymentStatus::Awaiting : PaymentStatus::NotRequired);
+            $order->cancel_reason = null;
+            $order->status_before_cancel = null;
+            $order->payment_before_cancel = null;
+            $order->save();
+
+            $this->log($order, 'status', 'Заявка восстановлена: '.mb_strtolower($to->label()), 'manager');
+
+            return $this->sync($order);
+        });
+    }
+
+    /**
+     * Менеджер возвращает принятую покупателем замену на повторное решение
+     * (например, у поставщика изменились условия). Только до подтверждения заказа.
+     */
+    public function reopenAnalog(Order $order, OrderItem $item): Order
+    {
+        return DB::transaction(function () use ($order, $item) {
+            if (! $this->canReopenAnalog($order, $item)) {
+                throw new DomainError("Позицию {$item->position} нельзя вернуть на решение: состав заказа уже зафиксирован или это не принятая замена.");
+            }
+            $item->status = ItemStatus::AnalogOffered;
+            $item->decided_at = null;
+            $item->save();
+
+            $this->log($order, 'items', "Менеджер вернул замену в позиции {$item->position} на ваше решение", 'manager');
+
+            return $this->sync($order);
+        });
+    }
+
+    public function canReopenAnalog(Order $order, OrderItem $item): bool
+    {
+        return $order->processing_status->allowsItemDecisions()
+            && $item->status === ItemStatus::Matched
+            && $item->is_analog;
     }
 
     /** Менеджер вносит полученную сумму оплаты (всего). */

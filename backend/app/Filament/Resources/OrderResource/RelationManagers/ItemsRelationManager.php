@@ -5,6 +5,7 @@ namespace App\Filament\Resources\OrderResource\RelationManagers;
 use App\Domain\DomainError;
 use App\Enums\ItemStatus;
 use App\Enums\ProcessingStatus as S;
+use App\Filament\Resources\OrderResource;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\OrderService;
@@ -97,6 +98,22 @@ class ItemsRelationManager extends RelationManager
                     ->label(fn (OrderItem $r) => $r->status === ItemStatus::Matched ? 'Изменить' : 'Подобрать')
                     ->visible(fn (OrderItem $r) => $this->editable() && $r->status !== ItemStatus::Excluded)
                     ->using(fn (Model $record, array $data) => $this->saveItem($record, $data)),
+                Tables\Actions\Action::make('reopen')->label('Вернуть на решение')
+                    ->icon('heroicon-o-arrow-uturn-left')->color('warning')
+                    ->tooltip('Покупатель снова увидит замену и должен будет согласиться или убрать позицию')
+                    ->visible(fn (OrderItem $r) => app(OrderService::class)->canReopenAnalog($this->getOwnerRecord(), $r))
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (OrderItem $r) => "Вернуть замену в позиции {$r->position} на решение покупателя?")
+                    ->modalDescription('Позиция снова станет «Предлагаем замену», заявка — «Нужно решение покупателя», счёт выпустится новой версией.')
+                    ->action(function (OrderItem $r) {
+                        try {
+                            app(OrderService::class)->reopenAnalog($this->getOwnerRecord(), $r);
+                            Notification::make()->title('Замена возвращена на решение покупателя')->success()->send();
+                        } catch (DomainError $e) {
+                            Notification::make()->title($e->getMessage())->danger()->send();
+                        }
+                        $this->redirect(OrderResource::getUrl('view', ['record' => $this->getOwnerRecord()]));
+                    }),
             ])
             ->headerActions([])
             ->bulkActions([]);

@@ -62,6 +62,17 @@ class InvoiceService
             return $current;
         }
 
+        // Заявку восстановили после отмены и состав не менялся — снова действует прежний счёт.
+        $latest = $current ? null : $order->invoices()->orderByDesc('version')->first();
+        if ($latest
+            && $latest->items_snapshot == $snapshot
+            && $latest->excluded_snapshot == $excluded
+            && $latest->is_preliminary === $preliminary) {
+            $latest->update(['is_actual' => true]);
+
+            return $latest;
+        }
+
         $current?->update(['is_actual' => false]);
         $version = (int) $order->invoices()->max('version') + 1;
 
