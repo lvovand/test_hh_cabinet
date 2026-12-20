@@ -16,7 +16,7 @@ class EventsRelationManager extends RelationManager
     {
         return $table
             ->defaultSort('created_at', 'desc')
-            ->paginated([25, 50])
+            ->paginated(false)
             ->columns([
                 Tables\Columns\TextColumn::make('created_at')->label('Когда')->dateTime('d.m.Y H:i'),
                 Tables\Columns\TextColumn::make('actor')->label('Кто')->badge()

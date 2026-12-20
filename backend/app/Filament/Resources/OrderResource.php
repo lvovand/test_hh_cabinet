@@ -89,11 +89,12 @@ class OrderResource extends Resource
     {
         return $table
             ->defaultSort('demo_scenario')
+            ->paginated(false)
             ->columns([
                 Tables\Columns\TextColumn::make('number')->label('№')->searchable(),
                 Tables\Columns\TextColumn::make('demo_scenario')->label('Демо-сценарий')
                     ->formatStateUsing(fn (?int $state) => $state ? $state.'. '.(DemoSeeder::titles()[$state] ?? '') : '—'),
-                Tables\Columns\TextColumn::make('payer.name')->label('Плательщик')->toggleable(),
+                Tables\Columns\TextColumn::make('payer.name')->label('Плательщик')->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('processing_status')->label('Обработка')->badge()
                     ->formatStateUsing(fn (ProcessingStatus $state) => $state->label())
                     ->color(fn (ProcessingStatus $state) => self::processingColor($state)),
@@ -115,7 +116,7 @@ class OrderResource extends Resource
                 Tables\Actions\Action::make('buyer')->label('Кабинет')->icon('heroicon-o-arrow-top-right-on-square')
                     ->url(fn (Order $r) => $r->buyerUrl(), true),
             ])
-            ->modifyQueryUsing(fn ($q) => $q->with(['items', 'payer']));
+            ->modifyQueryUsing(fn (\Illuminate\Database\Eloquent\Builder $query) => $query->with(['items', 'payer']));
     }
 
     public static function getRelations(): array
