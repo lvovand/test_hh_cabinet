@@ -15,8 +15,8 @@ final class OrderStateMachine
         'matching' => [S::NeedsDecision, S::OfferReady, S::Cancelled],
         'needs_decision' => [S::Matching, S::OfferReady, S::Cancelled],
         'offer_ready' => [S::Confirmed, S::Matching, S::NeedsDecision, S::Cancelled],
-        'confirmed' => [S::Assembling, S::Cancelled],
-        'assembling' => [S::Shipped, S::Cancelled],
+        'confirmed' => [S::Assembling, S::OfferReady, S::Cancelled], // OfferReady — откат менеджером
+        'assembling' => [S::Shipped, S::OfferReady, S::Cancelled],
         'shipped' => [S::Completed],
         'completed' => [],
         'cancelled' => [],

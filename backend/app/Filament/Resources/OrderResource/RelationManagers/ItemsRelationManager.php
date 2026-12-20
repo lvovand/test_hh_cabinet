@@ -104,10 +104,15 @@ class ItemsRelationManager extends RelationManager
                     ->visible(fn (OrderItem $r) => app(OrderService::class)->canReopenAnalog($this->getOwnerRecord(), $r))
                     ->requiresConfirmation()
                     ->modalHeading(fn (OrderItem $r) => "Вернуть замену в позиции {$r->position} на решение покупателя?")
-                    ->modalDescription('Позиция снова станет «Предлагаем замену», заявка — «Нужно решение покупателя», счёт выпустится новой версией.')
-                    ->action(function (OrderItem $r) {
+                    ->modalDescription(fn () => in_array($this->getOwnerRecord()->processing_status, [S::Confirmed, S::Assembling], true)
+                        ? 'Заказ уже подтверждён: он вернётся на подтверждение, счёт станет предварительным, полученная оплата зачтётся. Позиция снова станет «Предлагаем замену», покупатель решит заново.'
+                        : 'Позиция снова станет «Предлагаем замену», заявка — «Нужно решение покупателя», счёт выпустится новой версией.')
+                    ->form(fn () => in_array($this->getOwnerRecord()->processing_status, [S::Confirmed, S::Assembling], true) ? [
+                        Forms\Components\TextInput::make('reason')->label('Причина — её увидит покупатель')->required()->maxLength(200),
+                    ] : [])
+                    ->action(function (OrderItem $r, array $data) {
                         try {
-                            app(OrderService::class)->reopenAnalog($this->getOwnerRecord(), $r);
+                            app(OrderService::class)->reopenAnalog($this->getOwnerRecord(), $r, $data['reason'] ?? null);
                             Notification::make()->title('Замена возвращена на решение покупателя')->success()->send();
                         } catch (DomainError $e) {
                             Notification::make()->title($e->getMessage())->danger()->send();

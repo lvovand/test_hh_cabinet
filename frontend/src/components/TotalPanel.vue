@@ -74,6 +74,10 @@ const showConfirm = computed(() => !props.confirmed && code.value !== 'cancelled
         <dt>Отгрузка всего заказа</dt>
         <dd>{{ etaShort(t.longestEta) }}</dd>
       </div>
+      <div v-if="!confirmed && order.payment.paidKopecks > 0">
+        <dt>Уже оплачено, зачтём</dt>
+        <dd class="num">{{ money(order.payment.paidKopecks) }}</dd>
+      </div>
       <div v-if="confirmed">
         <dt>Оплачено</dt>
         <dd class="num">{{ money(order.payment.paidKopecks) }}</dd>

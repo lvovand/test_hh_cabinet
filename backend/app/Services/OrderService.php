@@ -66,16 +66,31 @@ class OrderService
             if ($reason = $this->confirmBlockedReason($order)) {
                 throw new DomainError($reason);
             }
+            $totalKopecks = $order->pricedTotalKopecks();
             $order->processing_status = S::Confirmed;
-            $order->payment_status = PaymentStatus::Awaiting;
+            // Оплата, полученная до отката заказа, зачитывается в новый счёт.
+            $order->payment_status = match (true) {
+                $order->paid_kopecks === 0 => PaymentStatus::Awaiting,
+                $order->paid_kopecks < $totalKopecks => PaymentStatus::Partial,
+                default => PaymentStatus::Paid,
+            };
             $order->save();
 
-            $total = Ru::money($order->pricedTotalKopecks());
+            $total = Ru::money($totalKopecks);
             $this->log($order, 'confirmed', "Вы подтвердили заказ на {$total}", 'buyer');
             $order = $this->sync($order);
-            $this->log($order, 'invoice', "Выставлен окончательный счёт {$order->actualInvoice->number}, ждём оплату", 'system');
+            $number = $order->actualInvoice->number;
 
-            return $order;
+            if ($order->payment_status === PaymentStatus::Paid) {
+                $this->log($order, 'invoice', "Выставлен окончательный счёт {$number}; ранее полученная оплата покрывает его полностью", 'system');
+
+                return $this->transition($order, S::Assembling);
+            }
+            $this->log($order, 'invoice', $order->payment_status === PaymentStatus::Partial
+                ? "Выставлен окончательный счёт {$number}; зачтено ".Ru::money($order->paid_kopecks).', осталось '.Ru::money($totalKopecks - $order->paid_kopecks)
+                : "Выставлен окончательный счёт {$number}, ждём оплату", 'system');
+
+            return $order->fresh(['items', 'payer', 'events', 'actualInvoice']);
         });
     }
 
@@ -145,14 +160,58 @@ class OrderService
     }
 
     /**
+     * Откат подтверждённого заказа на этап подтверждения: состав снова можно менять,
+     * счёт снова предварительный. Только пока оплата не поступила.
+     */
+    public function rollbackToOffer(Order $order, string $reason): Order
+    {
+        return DB::transaction(function () use ($order, $reason) {
+            $reason = trim($reason);
+            if ($reason === '') {
+                throw new DomainError('Укажите причину — её увидит покупатель.');
+            }
+            if ($blocked = $this->rollbackBlockedReason($order)) {
+                throw new DomainError($blocked);
+            }
+            OrderStateMachine::assert($order->processing_status, S::OfferReady);
+
+            $order->processing_status = S::OfferReady;
+            $order->payment_status = PaymentStatus::NotRequired; // полученная сумма (paid_kopecks) сохраняется и зачитывается
+            $order->save();
+
+            $this->log($order, 'status', "Менеджер вернул заказ на подтверждение. Причина: {$reason}", 'manager');
+            if ($order->paid_kopecks > 0) {
+                $this->log($order, 'payment', 'Полученная оплата '.Ru::money($order->paid_kopecks).' будет зачтена в новый счёт', 'system');
+            }
+
+            return $this->sync($order);
+        });
+    }
+
+    public function rollbackBlockedReason(Order $order): ?string
+    {
+        if (! in_array($order->processing_status, [S::Confirmed, S::Assembling], true)) {
+            return 'Вернуть на подтверждение можно подтверждённый заказ до отгрузки.';
+        }
+
+        return null;
+    }
+
+    /**
      * Менеджер возвращает принятую покупателем замену на повторное решение
      * (например, у поставщика изменились условия). Только до подтверждения заказа.
      */
-    public function reopenAnalog(Order $order, OrderItem $item): Order
+    public function reopenAnalog(Order $order, OrderItem $item, ?string $reason = null): Order
     {
-        return DB::transaction(function () use ($order, $item) {
+        return DB::transaction(function () use ($order, $item, $reason) {
             if (! $this->canReopenAnalog($order, $item)) {
-                throw new DomainError("Позицию {$item->position} нельзя вернуть на решение: состав заказа уже зафиксирован или это не принятая замена.");
+                throw new DomainError(in_array($order->processing_status, [S::Confirmed, S::Assembling], true)
+                    ? ($this->rollbackBlockedReason($order) ?? "Позицию {$item->position} нельзя вернуть на решение.")
+                    : "Позицию {$item->position} нельзя вернуть на решение: состав заказа уже зафиксирован или это не принятая замена.");
+            }
+            if (in_array($order->processing_status, [S::Confirmed, S::Assembling], true)) {
+                $order = $this->rollbackToOffer($order, $reason ?: "пересматриваем замену в позиции {$item->position}");
+                $item->refresh();
             }
             $item->status = ItemStatus::AnalogOffered;
             $item->decided_at = null;
@@ -166,9 +225,10 @@ class OrderService
 
     public function canReopenAnalog(Order $order, OrderItem $item): bool
     {
-        return $order->processing_status->allowsItemDecisions()
-            && $item->status === ItemStatus::Matched
-            && $item->is_analog;
+        $stageOk = $order->processing_status->allowsItemDecisions()
+            || $this->rollbackBlockedReason($order) === null; // подтверждён, но не оплачен — откатим
+
+        return $stageOk && $item->status === ItemStatus::Matched && $item->is_analog;
     }
 
     /** Менеджер вносит полученную сумму оплаты (всего). */

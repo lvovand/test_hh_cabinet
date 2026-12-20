@@ -66,6 +66,23 @@ class ViewOrder extends ViewRecord
                 ));
         }
 
+        if (in_array($order->processing_status, [S::Confirmed, S::Assembling], true)) {
+            $blocked = app(OrderService::class)->rollbackBlockedReason($order);
+            $actions[] = Actions\Action::make('rollback')->label('Вернуть на подтверждение')
+                ->icon('heroicon-o-arrow-uturn-left')->color('warning')
+                ->disabled($blocked !== null)
+                ->tooltip($blocked)
+                ->modalHeading('Вернуть заказ на подтверждение?')
+                ->modalDescription('Состав снова можно будет менять, счёт станет предварительным (новая версия). Покупатель подтвердит заказ заново; уже полученная оплата зачтётся в новый счёт.')
+                ->form([
+                    Forms\Components\TextInput::make('reason')->label('Причина — её увидит покупатель')->required()->maxLength(200),
+                ])
+                ->action(fn (array $data) => $this->run(
+                    fn (OrderService $s) => $s->rollbackToOffer($order, $data['reason']),
+                    'Заказ возвращён на подтверждение'
+                ));
+        }
+
         if (OrderStateMachine::can($order->processing_status, S::Cancelled) && $order->processing_status !== S::Cancelled) {
             $actions[] = Actions\Action::make('cancel')->label('Отменить заявку')->icon('heroicon-o-x-circle')
                 ->color('danger')

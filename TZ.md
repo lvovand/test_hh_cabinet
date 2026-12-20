@@ -78,8 +78,8 @@ received       → matching, cancelled
 matching       → needs_decision, offer_ready, cancelled
 needs_decision → matching, offer_ready, cancelled
 offer_ready    → confirmed (покупатель), matching (менеджер изменил состав), cancelled
-confirmed      → assembling, cancelled
-assembling     → shipped, cancelled
+confirmed      → assembling, offer_ready (откат менеджером), cancelled
+assembling     → shipped, offer_ready (откат менеджером), cancelled
 shipped        → completed
 ```
 
@@ -296,7 +296,8 @@ shipped        → completed
   - «Восстановить заявку» у отменённой: возврат в статус и статус оплаты, из которых отменили; если состав не менялся — снова действует прежний счёт;
   - оплата: поле «Получено, ₽» → пересчёт `payment_status`;
   - позиции (relation manager): правка товара поставщика, артикула, цены, срока, статуса (`pending` / `matched` / `not_found` / `analog_offered`), заметки для покупателя;
-  - «Вернуть на решение» у принятой покупателем замены (до подтверждения заказа): позиция → `analog_offered`, заявка → `needs_decision`, новая версия счёта;
+  - «Вернуть на подтверждение» (из `confirmed` / `assembling`, с причиной): заявка → `offer_ready`, счёт снова предварительный; полученная оплата зачитывается при повторном подтверждении;
+  - «Вернуть на решение» у принятой покупателем замены (до отгрузки; подтверждённый заказ сначала откатывается): позиция → `analog_offered`, заявка → `needs_decision`, новая версия счёта;
   - менеджер, плательщик;
   - история событий (только чтение);
   - ссылка «Открыть кабинет покупателя».

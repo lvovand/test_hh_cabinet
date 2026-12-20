@@ -12,7 +12,12 @@ const pay = computed(() => {
     not_required: {
       icon: 'clock',
       tone: 'neutral',
-      text: props.order.processing.code === 'cancelled' ? 'не нужна' : 'пока не нужна',
+      text:
+        props.order.processing.code === 'cancelled'
+          ? 'не нужна'
+          : p.paidKopecks > 0
+            ? `получено ${money(p.paidKopecks)}, зачтём в новый счёт`
+            : 'пока не нужна',
     },
     awaiting: { icon: 'alert', tone: 'warn', text: 'ожидаем' },
     partial: { icon: 'alert', tone: 'warn', text: `получено ${money(p.paidKopecks)}` },
