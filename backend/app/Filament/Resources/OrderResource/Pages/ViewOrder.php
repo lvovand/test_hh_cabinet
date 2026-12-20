@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Filament\Resources\OrderResource\Pages;
+
+use App\Domain\DomainError;
+use App\Domain\OrderStateMachine;
+use App\Enums\PaymentStatus;
+use App\Enums\ProcessingStatus as S;
+use App\Filament\Resources\OrderResource;
+use App\Models\Order;
+use App\Services\OrderService;
+use App\Support\Ru;
+use Filament\Actions;
+use Filament\Forms;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\ViewRecord;
+
+class ViewOrder extends ViewRecord
+{
+    protected static string $resource = OrderResource::class;
+
+    public function getTitle(): string
+    {
+        return 'Заявка №'.$this->record->number.($this->record->demo_scenario ? ' (сценарий '.$this->record->demo_scenario.')' : '');
+    }
+
+    protected function getHeaderActions(): array
+    {
+        /** @var Order $order */
+        $order = $this->record;
+        $actions = [];
+
+        // Переходы, которые менеджер делает вручную. Остальные статусы
+        // (нужно решение, предложение готово, подтверждено) выставляются по позициям и действиям покупателя.
+        $manual = [
+            S::Matching->value => ['Начать подбор', 'heroicon-o-magnifying-glass'],
+            S::Assembling->value => ['Начать сборку', 'heroicon-o-cube'],
+            S::Shipped->value => ['Отметить отгрузку', 'heroicon-o-truck'],
+            S::Completed->value => ['Закрыть заявку', 'heroicon-o-check-badge'],
+        ];
+        foreach (OrderStateMachine::next($order->processing_status) as $to) {
+            if (! isset($manual[$to->value])) {
+                continue;
+            }
+            if ($to === S::Matching && $order->processing_status !== S::Received) {
+                continue;
+            }
+            [$label, $icon] = $manual[$to->value];
+            $actions[] = Actions\Action::make('to_'.$to->value)->label($label)->icon($icon)
+                ->requiresConfirmation()
+                ->action(fn () => $this->run(fn (OrderService $s) => $s->transition($order, $to), 'Статус обновлён'));
+        }
+
+        if ($order->processing_status->isConfirmed() && $order->payment_status !== PaymentStatus::Refunded) {
+            $actions[] = Actions\Action::make('payment')->label('Отметить оплату')->icon('heroicon-o-banknotes')
+                ->color('success')
+                ->form([
+                    Forms\Components\TextInput::make('paid')->label('Получено всего, ₽')->required()
+                        ->numeric()->minValue(0)->step('0.01')
+                        ->default(fn () => number_format($order->paid_kopecks / 100, 2, '.', ''))
+                        ->helperText('Итог к оплате: '.Ru::money($order->pricedTotalKopecks())),
+                ])
+                ->action(fn (array $data) => $this->run(
+                    fn (OrderService $s) => $s->setPaid($order, (int) round(((float) $data['paid']) * 100)),
+                    'Оплата отмечена'
+                ));
+        }
+
+        if (OrderStateMachine::can($order->processing_status, S::Cancelled) && $order->processing_status !== S::Cancelled) {
+            $actions[] = Actions\Action::make('cancel')->label('Отменить заявку')->icon('heroicon-o-x-circle')
+                ->color('danger')
+                ->form([
+                    Forms\Components\TextInput::make('reason')->label('Причина — её увидит покупатель')->required()->maxLength(200),
+                ])
+                ->action(fn (array $data) => $this->run(
+                    fn (OrderService $s) => $s->transition($order, S::Cancelled, $data['reason']),
+                    'Заявка отменена'
+                ));
+        }
+
+        $actions[] = Actions\EditAction::make()->label('Контакты менеджера')->color('gray');
+        $actions[] = Actions\Action::make('buyer')->label('Кабинет покупателя')->color('gray')
+            ->icon('heroicon-o-arrow-top-right-on-square')->url($order->buyerUrl(), true);
+
+        return $actions;
+    }
+
+    private function run(callable $fn, string $ok): void
+    {
+        try {
+            $fn(app(OrderService::class));
+            Notification::make()->title($ok)->success()->send();
+        } catch (DomainError $e) {
+            Notification::make()->title($e->getMessage())->danger()->send();
+        }
+        $this->redirect($this->getResource()::getUrl('view', ['record' => $this->record]));
+    }
+}

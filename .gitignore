@@ -1,0 +1,17 @@
+# секреты и локальное
+data_auth.txt
+materials.zip
+.env
+*.local
+.idea/
+.vscode/
+.DS_Store
+
+# фронтенд
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+
+# сборка фронтенда внутри Laravel
+backend/public/app/
+stek.txt

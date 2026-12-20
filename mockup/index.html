@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заявка №853933 — подбор товаров</title>
+<style>
+/* ---------- Шрифты ---------- */
+@font-face{font-family:"Plex Sans";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Plex Sans";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Plex Sans";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Plex Sans";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plex Sans";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plex Sans";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plex Sans";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:"Plex Sans";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:"Plex Sans";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:"Plex Mono";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Plex Mono";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:"Plex Mono";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+
+/* ---------- Токены ---------- */
+:root{
+  --paper:#F4F5F3; --surface:#FFFFFF; --graphite:#1D2327; --pipe-grey:#7A848A; --muted:#58626A;
+  --line:#D5D9D7; --line-soft:#E6E9E7;
+  --pipe-orange:#D2561C; --pipe-orange-text:#A9420F; --orange-wash:#FBEDE5;
+  --steel-blue:#2C5A85; --steel-wash:#E8EEF4; --ok-green:#2E7A4E; --ok-wash:#E6F2EA;
+  --hatch:repeating-linear-gradient(-45deg,#fff 0 5px,#E1E5E3 5px 6.5px);
+  --sans:"Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r-s:4px; --r-m:8px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--graphite);font:400 16px/1.5 var(--sans);font-feature-settings:"kern"}
+a{color:var(--steel-blue)}
+button{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mono{font-family:var(--mono);font-size:.875em;letter-spacing:0}
+.ico{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico-s{width:16px;height:16px}
+:focus-visible{outline:3px solid var(--steel-blue);outline-offset:2px;border-radius:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* ---------- Демо-полоса ---------- */
+.demo{background:var(--graphite);color:#E9ECEA;font-size:14px}
+.demo .wrap{display:flex;align-items:center;gap:16px;min-height:44px;flex-wrap:wrap}
+.demo strong{font-weight:500}
+.demo label{display:flex;align-items:center;gap:8px;color:#B9C0C4}
+.demo select{font:inherit;color:#fff;background:#2C3439;border:1px solid #47525A;border-radius:var(--r-s);padding:6px 32px 6px 10px;min-height:32px;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23B9C0C4' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+.demo .reset{margin-left:auto;background:none;border:0;color:#B9C0C4;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0}
+
+/* ---------- Шапка ---------- */
+.top{padding:28px 0 8px}
+.top .wrap.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.vendor{font-size:14px;color:var(--muted);margin:0 0 6px}
+h1{font-size:36px;line-height:1.15;font-weight:600;margin:0;letter-spacing:-.01em}
+.sub{margin:6px 0 0;color:var(--muted)}
+.pay{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.pay b{font-weight:500;color:var(--graphite)}
+
+/* ---------- Этапы ---------- */
+.steps{width:100%;list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;counter-reset:s}
+.steps li{position:relative;padding:14px 12px 0 0;font-size:14px;color:var(--muted)}
+.steps li::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--line);border-radius:0}
+.steps li.done::before{background:var(--graphite)}
+.steps li.now::before{background:linear-gradient(90deg,var(--steel-blue) 0 60%,var(--line) 60%)}
+.steps li+li{margin-left:4px}
+.steps .t{display:flex;align-items:center;gap:6px;font-weight:500;color:var(--graphite)}
+.steps li.next .t{color:var(--muted);font-weight:400}
+.steps .d{display:block;margin-top:2px}
+.steps li.now .d{color:var(--steel-blue)}
+
+/* ---------- Сетка страницы ---------- */
+.page{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:'now side' 'items side' 'hist side';grid-template-rows:auto auto 1fr;column-gap:32px;align-items:start;padding-top:28px;padding-bottom:64px}
+.now-card{grid-area:now}.items-sec{grid-area:items}.hist-sec{grid-area:hist}.aside{grid-area:side}
+.aside{position:sticky;top:16px;display:grid;gap:16px;align-self:start}
+
+/* ---------- Сейчас ---------- */
+.now-card{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--steel-blue);border-radius:var(--r-m);padding:24px 28px}
+.now-card h2{font-size:28px;line-height:1.2;font-weight:600;margin:0 0 8px;letter-spacing:-.005em}
+.now-card p{margin:0;max-width:60ch}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--steel-blue);font-weight:500;margin:0 0 10px}
+.pipeline{display:flex;gap:3px;margin:22px 0 8px}
+.pipeline span{flex:1;height:14px;background:var(--pipe-orange);border-radius:2px;position:relative}
+.pipeline span.wait{background:var(--hatch);outline:1.5px dashed var(--pipe-grey);outline-offset:-1.5px}
+.pipe-cap{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.pipe-cap b{color:var(--graphite);font-weight:500}
+.now-foot{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--line-soft);font-size:15px}
+.now-foot .later{color:var(--muted);flex:1 1 280px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface);font-weight:500;text-decoration:none;color:var(--graphite);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--pipe-grey)}
+.btn-main{background:var(--pipe-orange);border-color:var(--pipe-orange);color:#fff}
+.btn-main:hover{background:#B94A15;border-color:#B94A15}
+.btn[disabled]{background:#ECEEED;border-color:#ECEEED;color:#7A848A;cursor:not-allowed}
+.btn-link{background:none;border:0;padding:0;min-height:auto;color:var(--steel-blue);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+
+/* ---------- Товары ---------- */
+.block{margin-top:40px}
+.block-h{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 12px}
+.block-h h2{font-size:22px;line-height:1.3;font-weight:600;margin:0}
+.block-h p{margin:0;color:var(--muted);font-size:14px}
+.items{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m)}
+.ihead,.item{display:grid;grid-template-columns:40px minmax(0,1fr) 72px 104px 120px;column-gap:14px;padding:0 20px 0 12px}
+.ihead{font-size:13px;color:var(--muted);padding-top:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ihead .r,.item .r{text-align:right}
+.item{padding-top:18px;padding-bottom:18px;border-bottom:1px solid var(--line-soft)}
+.item:last-child{border-bottom:0}
+
+/* «стык»: серый отрезок (позиция клиента) → муфта → оранжевый (подобранный товар) */
+.joint{position:relative;display:flex;justify-content:center;align-items:flex-start}
+.joint .no{position:relative;z-index:1;font-size:13px;font-weight:600;color:var(--muted);background:var(--surface);line-height:22px;min-width:24px;text-align:center}
+.joint::before{content:"";position:absolute;top:26px;bottom:calc(50% + 7px);left:50%;width:6px;margin-left:-3px;background:#B9C0C4;border-radius:1px}
+.joint::after{content:"";position:absolute;top:calc(50% + 7px);bottom:4px;left:50%;width:8px;margin-left:-4px;background:var(--pipe-orange);border-radius:1px}
+.joint i{position:absolute;top:calc(50% - 7px);left:50%;width:14px;height:14px;margin-left:-7px;border:2px solid var(--graphite);background:var(--surface);border-radius:2px}
+.item.wait .joint::after{background:var(--hatch);border:1.5px dashed var(--pipe-grey);width:10px;margin-left:-5px}
+.item.wait .joint i{border-color:var(--pipe-grey);border-style:dashed}
+
+.names{display:grid;gap:14px;align-content:start}
+.cl{color:var(--muted)}
+.cl small,.sp small{display:block;font-size:13px;color:var(--muted);line-height:1.3;margin-bottom:2px}
+.sp{font-weight:500}
+.sp .mono{font-weight:400;color:var(--muted);margin-left:6px;white-space:nowrap}
+.eta{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin-top:4px;font-weight:400}
+.cell{align-self:end;padding-bottom:2px}
+.cell small{display:none}
+.price-wait{grid-column:3 / -1;align-self:end;text-align:right;font-size:14px;color:var(--muted)}
+.item.wait{background:linear-gradient(90deg,#FAFBFA,#FAFBFA)}
+.wait-box{border:1.5px dashed var(--pipe-grey);border-radius:var(--r-s);padding:10px 12px;background:var(--hatch)}
+.wait-box b{display:flex;align-items:center;gap:6px;font-weight:500;background:#fff;width:max-content;max-width:100%;padding:0 4px;margin-left:-4px}
+.wait-box p{margin:4px 0 0;font-size:14px;color:var(--muted);background:#fff;display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 4px;margin-left:-4px}
+.wait-act{margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;font-size:15px}
+
+/* ---------- Правая колонка ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:20px}
+.panel h3{font-size:16px;font-weight:600;margin:0 0 12px}
+.total-l{font-size:14px;color:var(--muted);margin:0}
+.total{font-size:36px;line-height:1.15;font-weight:600;margin:4px 0 0;letter-spacing:-.01em}
+.prelim{display:flex;gap:10px;margin:16px 0 0;padding:12px;border-radius:var(--r-s);background:var(--steel-wash);font-size:14px;line-height:1.45}
+.prelim .ico{color:var(--steel-blue);margin-top:1px}
+.facts{margin:16px 0 0;padding:0;display:grid;gap:8px;font-size:14px}
+.facts div{display:flex;justify-content:space-between;gap:12px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;text-align:right}
+.actions{display:grid;gap:10px;margin-top:20px}
+.actions .btn{width:100%}
+.inv-meta{font-size:13px;color:var(--muted);text-align:center;margin:-2px 0 0}
+.why{font-size:13px;color:var(--muted);margin:0}
+.mgr{display:grid;gap:8px;font-size:15px}
+.mgr a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--graphite)}
+.mgr a:hover{color:var(--steel-blue)}
+.mgr .ico{color:var(--pipe-grey)}
+details summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details[open] summary .ico{transform:rotate(180deg)}
+.req{margin:12px 0 0;display:grid;gap:6px;font-size:14px}
+.req dt{color:var(--muted)}
+.req dd{margin:0 0 4px}
+.fict{font-size:13px;color:var(--muted);margin:8px 0 0}
+
+/* ---------- История ---------- */
+.events{list-style:none;margin:0;padding:0;counter-reset:ev}
+.events li{position:relative;padding:0 0 20px 44px;counter-increment:ev}
+.events li::before{content:counter(ev);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:var(--surface);border:2px solid var(--pipe-grey);color:var(--muted);font-variant-numeric:tabular-nums}
+.events li::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+.events li:last-child{padding-bottom:0}
+.events li:last-child::after{display:none}
+.events li.cur::before{background:var(--steel-blue);border-color:var(--steel-blue);color:#fff}
+.events time{display:block;font-size:13px;color:var(--muted);line-height:1.3}
+.events p{margin:2px 0 0}
+.events li.cur p{font-weight:500}
+
+/* ---------- Нижняя панель (телефон) ---------- */
+.dock{display:none}
+
+/* ---------- Планшет ---------- */
+@media (max-width:1023px){
+  .page{grid-template-columns:1fr;grid-template-areas:'now' 'items' 'side' 'hist';grid-template-rows:auto}
+  .aside{margin-top:32px}
+  .aside{position:static;grid-template-columns:1fr 1fr}
+  .aside .panel:first-child{grid-column:1 / -1}
+}
+/* ---------- Телефон ---------- */
+@media (max-width:767px){
+  .wrap{padding:0 16px}
+  .demo .wrap{gap:8px 12px;padding-top:6px;padding-bottom:6px}
+  .demo .lbl-t{display:none}
+  .top{padding-top:20px}
+  h1{font-size:28px}
+  .steps{grid-template-columns:repeat(5,1fr);margin-top:18px}
+  .steps .t{font-size:0;gap:0}
+  .steps .t .ico{display:none}
+  .steps li{padding-top:10px}
+  .steps li .d{display:none}
+  .steps li.now{grid-column:auto}
+  .steps-cap{display:block!important;font-size:14px;margin-top:10px;color:var(--muted)}
+  .steps-cap b{color:var(--graphite);font-weight:500}
+  .now-card{padding:18px 16px;border-left-width:4px}
+  .now-card h2{font-size:22px}
+  .now-foot .btn{width:100%}
+  .ihead{display:none}
+  .item{grid-template-columns:32px minmax(0,1fr);padding:16px 16px 16px 8px;column-gap:10px}
+  .item .cell{grid-column:2;align-self:auto;display:flex;justify-content:space-between;text-align:left;padding:0;border-top:1px dashed var(--line-soft);padding-top:6px;margin-top:6px}
+  .item .cell + .cell{border-top:0;margin-top:0;padding-top:2px}
+  .item .cell.r{text-align:left}
+  .cell small{display:inline;font-size:14px;color:var(--muted)}
+  .price-wait{grid-column:2;text-align:left;margin-top:8px}
+  .item.wait .cell{display:flex}
+  .aside{grid-template-columns:1fr}
+  .total{font-size:32px}
+  body{padding-bottom:84px}
+  .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(29,35,39,.08)}
+  .dock .sum{flex:1;line-height:1.2}
+  .dock .sum b{display:block;font-size:20px;font-weight:600}
+  .dock .sum span{font-size:13px;color:var(--muted)}
+}
+.steps-cap{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+</svg>
+
+<div class="demo" role="region" aria-label="Демо-режим">
+  <div class="wrap">
+    <strong>Демо: учебные данные</strong>
+    <label><span class="lbl-t">Состояние заявки</span>
+      <select aria-label="Состояние заявки">
+        <option>1. Заявка получена</option>
+        <option selected>2. Подбор: 9 из 10</option>
+        <option>3. Нужно решение по замене</option>
+        <option>4. Предложение готово</option>
+        <option>5. Ждём оплату</option>
+        <option>6. Оплачено, собираем</option>
+        <option>7. Отгружено</option>
+        <option>8. Отменено</option>
+      </select>
+    </label>
+    <button class="reset" type="button">Сбросить демо</button>
+  </div>
+</div>
+
+<header class="top">
+  <div class="wrap head">
+    <div>
+      <p class="vendor">Кабинет покупателя ООО «Учебный поставщик»</p>
+      <h1>Заявка №853933</h1>
+      <p class="sub">от 19 декабря 2026, плательщик ООО Учебный покупатель</p>
+    </div>
+    <span class="pay"><svg class="ico ico-s"><use href="#i-clock"/></svg> Оплата: <b>пока не нужна</b></span>
+  </div>
+  <div class="wrap">
+    <ol class="steps" aria-label="Этапы заявки">
+      <li class="done"><span class="t"><svg class="ico ico-s"><use href="#i-check"/></svg>Получена</span><span class="d">19 декабря</span></li>
+      <li class="now" aria-current="step"><span class="t">Подбор товаров</span><span class="d">Сейчас, 9 из 10</span></li>
+      <li class="next"><span class="t">Подтверждение</span><span class="d">вашего заказа</span></li>
+      <li class="next"><span class="t">Оплата и сборка</span><span class="d">после подтверждения</span></li>
+      <li class="next"><span class="t">Отгрузка</span><span class="d">2–7 раб. дней</span></li>
+    </ol>
+    <p class="steps-cap">Этап 2 из 5: <b>подбор товаров</b></p>
+  </div>
+</header>
+
+<main class="wrap page">
+    <section class="now-card" aria-labelledby="now-h">
+      <p class="who"><svg class="ico ico-s"><use href="#i-clock"/></svg>Ход за нами — от вас пока ничего не нужно</p>
+      <h2 id="now-h">Подбираем последнюю позицию</h2>
+      <p>9 из 10 позиций уже с ценой. Тройник DN160/110 45° ищем у поставщиков. Можно подождать или оформить заказ без него.</p>
+      <div class="pipeline" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="wait"></span>
+      </div>
+      <div class="pipe-cap"><span><b>9 позиций</b> с ценой</span><span><b>1</b> ищем</span></div>
+      <div class="now-foot">
+        <span class="later">Дальше: когда найдём тройник, пришлём уведомление и попросим подтвердить заказ.</span>
+        <a class="btn" href="#item-10">К позиции 10</a>
+      </div>
+    </section>
+
+    <section class="block items-sec" aria-labelledby="items-h">
+      <div class="block-h">
+        <h2 id="items-h">Товары</h2>
+        <p>9 из 10 с ценой</p>
+      </div>
+      <div class="items" role="list">
+        <div class="ihead" aria-hidden="true"><span>№</span><span>Ваша позиция и что мы подобрали</span><span class="r">Кол-во</span><span class="r">Цена</span><span class="r">Сумма</span></div>
+
+        <article class="item" role="listitem">
+          <div class="joint"><span class="no">1</span><i></i></div>
+          <div class="names">
+            <div class="cl"><small>В вашей заявке</small>Труба НПВХ для наружной канализации SN4 Ду110, 3 м</div>
+            <div class="sp"><small>Подобрали</small>Труба ПВХ Sinikon DN110×3,2 SN4, 3000 мм <span class="mono">DEMO-001</span>
+              <div class="eta"><svg class="ico ico-s"><use href="#i-truck"/></svg>Отгрузка 2–3 рабочих дня после оплаты</div></div>
+          </div>
+          <div class="cell r num"><small>Количество</small>8 шт.</div>
+          <div class="cell r num"><small>Цена</small>2 038,00 ₽</div>
+          <div class="cell r num"><small>Сумма</small><b>16 304,00 ₽</b></div>
+        </article>
+
+        <article class="item" role="listitem">
+          <div class="joint"><span class="no">2</span><i></i></div>
+          <div class="names">
+            <div class="cl"><small>В вашей заявке</small>Труба НПВХ SN4 Ду110, 2 м</div>
+            <div class="sp"><small>Подобрали</small>Труба ПВХ для наружной канализации DN110 SN4, 2000 мм <span class="mono">DEMO-002</span>
+              <div class="eta"><svg class="ico ico-s"><use href="#i-truck"/></svg>Отгрузка 2–3 рабочих дня после оплаты</div></div>
+          </div>
+          <div class="cell r num"><small>Количество</small>32 шт.</div>
+          <div class="cell r num"><small>Цена</small>905,00 ₽</div>
+          <div class="cell r num"><small>Сумма</small><b>28 960,00 ₽</b></div>
+        </article>
+
+        <article class="item" role="listitem">
+          <div class="joint"><span class="no">3</span><i></i></div>
+          <div class="names">
+            <div class="cl"><small>В вашей заявке</small>Отвод DN110 45°</div>
+            <div class="sp"><small>Подобрали</small>Отвод ПВХ для наружной канализации DN110, 45° <span class="mono">DEMO-003</span>
+              <div class="eta"><svg class="ico ico-s"><use href="#i-truck"/></svg>Отгрузка 2–3 рабочих дня после оплаты</div></div>
+          </div>
+          <div class="cell r num"><small>Количество</small>12 шт.</div>
+          <div class="cell r num"><small>Цена</small>410,00 ₽</div>
+          <div class="cell r num"><small>Сумма</small><b>4 920,00 ₽</b></div>
+        </article>
+
+        <article class="item" role="listitem">
+          <div class="joint"><span class="no">8</span><i></i></div>
+          <div class="names">
+            <div class="cl"><small>В вашей заявке</small>Труба DN160, 3 м</div>
+            <div class="sp"><small>Подобрали</small>Труба ПВХ для наружной канализации DN160 SN4, 3000 мм <span class="mono">DEMO-008</span>
+              <div class="eta"><svg class="ico ico-s"><use href="#i-truck"/></svg>Отгрузка 5–7 рабочих дней после оплаты</div></div>
+          </div>
+          <div class="cell r num"><small>Количество</small>10 шт.</div>
+          <div class="cell r num"><small>Цена</small>4 870,00 ₽</div>
+          <div class="cell r num"><small>Сумма</small><b>48 700,00 ₽</b></div>
+        </article>
+
+        <article class="item" role="listitem">
+          <div class="joint"><span class="no">9</span><i></i></div>
+          <div class="names">
+            <div class="cl"><small>В вашей заявке</small>Клапан обратный DN110</div>
+            <div class="sp"><small>Подобрали</small>Клапан обратный канализационный DN110 <span class="mono">DEMO-009</span>
+              <div class="eta"><svg class="ico ico-s"><use href="#i-truck"/></svg>Отгрузка 5–7 рабочих дней после оплаты</div></div>
+          </div>
+          <div class="cell r num"><small>Количество</small>2 шт.</div>
+          <div class="cell r num"><small>Цена</small>8 621,00 ₽</div>
+          <div class="cell r num"><small>Сумма</small><b>17 242,00 ₽</b></div>
+        </article>
+
+        <article class="item wait" role="listitem" id="item-10">
+          <div class="joint"><span class="no">10</span><i></i></div>
+          <div class="names">
+            <div class="cl"><small>В вашей заявке</small>Тройник DN160/110 45°</div>
+            <div class="wait-box">
+              <b><svg class="ico ico-s"><use href="#i-search"/></svg>Ищем у поставщиков</b>
+              <p>Цена и срок появятся после подбора. Позиция не входит в итог и в счёт.</p>
+            </div>
+            <div class="wait-act"><button class="btn-link btn" type="button">Не ждать — оформить без неё</button></div>
+          </div>
+          <div class="cell r num"><small>Количество</small>4 шт.</div>
+          <div class="price-wait">Цена — после подбора</div>
+        </article>
+      </div>
+      <p class="why" style="margin-top:10px">В макете показаны 6 из 10 позиций — в работе будут все.</p>
+    </section>
+
+    <section class="block hist-sec" aria-labelledby="hist-h">
+      <div class="block-h"><h2 id="hist-h">История заявки</h2></div>
+      <ol class="events">
+        <li><time>19 декабря, 10:14</time><p>Заявка получена: 10 позиций</p></li>
+        <li><time>19 декабря, 11:02</time><p>Менеджер Анна Соколова начала подбор</p></li>
+        <li class="cur" aria-current="step"><time>19 декабря, 15:40</time><p>Подобрали 9 из 10 позиций, выставили предварительный счёт DEMO-853933</p></li>
+      </ol>
+    </section>
+
+  <aside class="aside" aria-label="Итог и документы">
+    <section class="panel">
+      <p class="total-l">Итого по 9 позициям</p>
+      <p class="total num">131 786,00 ₽</p>
+      <div class="prelim"><svg class="ico"><use href="#i-info"/></svg>
+        <span>Сумма предварительная. Позиция 10 ещё без цены — итог вырастет, когда мы её подберём. Окончательную сумму подтвердите вы.</span></div>
+      <dl class="facts">
+        <div><dt>Позиций с ценой</dt><dd>9 из 10</dd></div>
+        <div><dt>Отгрузка всего заказа</dt><dd>5–7 раб. дней после оплаты</dd></div>
+        <div><dt>НДС</dt><dd>не начисляется (учебный)</dd></div>
+      </dl>
+      <div class="actions">
+        <a class="btn btn-main" href="#" download><svg class="ico"><use href="#i-download"/></svg>Скачать счёт PDF</a>
+        <p class="inv-meta">Предварительный счёт <span class="mono">DEMO-853933</span>, версия 1 от 19.12.2026</p>
+        <button class="btn" type="button" disabled>Подтвердить заказ</button>
+        <p class="why">Подтвердить можно, когда подберём позицию 10 или вы решите оформить заказ без неё.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Ваш менеджер</h3>
+      <div class="mgr">
+        <span>Анна Соколова</span>
+        <a href="tel:+70000000000"><svg class="ico ico-s"><use href="#i-phone"/></svg>+7 000 000-00-00</a>
+        <a href="mailto:manager@example.com"><svg class="ico ico-s"><use href="#i-mail"/></svg>manager@example.com</a>
+      </div>
+    </section>
+
+    <details class="panel">
+      <summary>Реквизиты плательщика <svg class="ico"><use href="#i-down"/></svg></summary>
+      <dl class="req">
+        <dt>Организация</dt><dd>ООО Учебный покупатель</dd>
+        <dt>ИНН / КПП</dt><dd class="num">0000000000 / 000000000</dd>
+        <dt>Адрес</dt><dd>Учебный адрес, дом 0</dd>
+        <dt>E-mail</dt><dd>buyer@example.com</dd>
+      </dl>
+      <p class="fict">Вымышленные учебные реквизиты. Не для реальных платежей.</p>
+    </details>
+  </aside>
+</main>
+
+<div class="dock" aria-label="Итог">
+  <div class="sum"><b class="num">131 786,00 ₽</b><span>9 из 10, предварительно</span></div>
+  <a class="btn btn-main" href="#" download><svg class="ico"><use href="#i-download"/></svg>Счёт PDF</a>
+</div>
+
+</body>
+</html>
