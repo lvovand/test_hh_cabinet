@@ -6,10 +6,12 @@ use App\Domain\DomainError;
 use App\Domain\OrderStateMachine;
 use App\Enums\PaymentStatus;
 use App\Enums\ProcessingStatus as S;
+use App\Filament\Actions\ResetDemoAction;
 use App\Filament\Resources\OrderResource;
 use App\Models\Order;
 use App\Services\OrderService;
 use App\Support\Ru;
+use Database\Seeders\DemoSeeder;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Notifications\Notification;
@@ -21,7 +23,14 @@ class ViewOrder extends ViewRecord
 
     public function getTitle(): string
     {
-        return 'Заявка №'.$this->record->number.($this->record->demo_scenario ? ' (сценарий '.$this->record->demo_scenario.')' : '');
+        return 'Заявка №'.$this->record->number;
+    }
+
+    public function getSubheading(): ?string
+    {
+        $n = $this->record->demo_scenario;
+
+        return $n ? 'Демо-сценарий '.$n.': '.(DemoSeeder::titles()[$n] ?? '') : null;
     }
 
     protected function getHeaderActions(): array
@@ -83,8 +92,9 @@ class ViewOrder extends ViewRecord
                 ));
         }
 
+        $more = [];
         if (OrderStateMachine::can($order->processing_status, S::Cancelled) && $order->processing_status !== S::Cancelled) {
-            $actions[] = Actions\Action::make('cancel')->label('Отменить заявку')->icon('heroicon-o-x-circle')
+            $more[] = Actions\Action::make('cancel')->label('Отменить заявку')->icon('heroicon-o-x-circle')
                 ->color('danger')
                 ->form([
                     Forms\Components\TextInput::make('reason')->label('Причина — её увидит покупатель')->required()->maxLength(200),
@@ -104,9 +114,14 @@ class ViewOrder extends ViewRecord
                 ->action(fn () => $this->run(fn (OrderService $s) => $s->restore($order), 'Заявка восстановлена'));
         }
 
-        $actions[] = Actions\EditAction::make()->label('Контакты менеджера')->color('gray');
-        $actions[] = Actions\Action::make('buyer')->label('Кабинет покупателя')->color('gray')
+        // Второстепенное — в меню «Ещё», чтобы шапка не переполнялась.
+        $more[] = Actions\EditAction::make()->label('Контакты менеджера')->icon('heroicon-o-user')->color('gray');
+        $more[] = Actions\Action::make('buyer')->label('Кабинет покупателя')->color('gray')
             ->icon('heroicon-o-arrow-top-right-on-square')->url($order->buyerUrl(), true);
+        $more[] = ResetDemoAction::make();
+
+        $actions[] = Actions\ActionGroup::make($more)
+            ->label('Ещё')->icon('heroicon-m-ellipsis-vertical')->button()->color('gray');
 
         return $actions;
     }

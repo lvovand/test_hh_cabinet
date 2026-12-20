@@ -8,7 +8,7 @@
 |---|---|
 | Демо | **https://test-hh-cabinet.prettysites.ru/** — список сценариев |
 | Основной сценарий (учебные данные как есть) | https://test-hh-cabinet.prettysites.ru/o/flzzKpWCVqgdK5bZY7Be6TrE70DekNgC |
-| Кабинет менеджера | https://test-hh-cabinet.prettysites.ru/admin — `manager@example.com` / `demo-manager`: подбор, замена и возврат замены на решение, оплата, откат на подтверждение, отгрузка, отмена и восстановление заявки |
+| Кабинет менеджера | https://test-hh-cabinet.prettysites.ru/admin — `manager@example.com` / `demo-manager`: подбор, замена и возврат замены на решение, оплата, откат на подтверждение, отгрузка, отмена и восстановление заявки; кнопка «Вернуть исходное состояние» — на списке и в каждой заявке |
 | Репозиторий | https://github.com/lvovand/test_hh_cabinet |
 
 Все реквизиты и документы учебные; счета не предназначены для оплаты.
