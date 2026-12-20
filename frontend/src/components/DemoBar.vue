@@ -30,7 +30,7 @@ async function reset() {
     await api.resetDemo()
     emit('reset')
   } catch (e) {
-    emit('error', e instanceof Error ? e.message : 'Не удалось сбросить демо.')
+    emit('error', e instanceof Error ? e.message : 'Не удалось вернуть исходное состояние.')
   } finally {
     resetting.value = false
   }
@@ -40,7 +40,7 @@ async function reset() {
 <template>
   <div class="demo" role="region" aria-label="Демо-режим">
     <div class="wrap row">
-      <RouterLink class="home" to="/">Демо: учебные данные</RouterLink>
+      <RouterLink class="home" to="/">Демо<span class="wide">: учебные данные</span></RouterLink>
       <label v-if="scenarios.length" class="pick">
         <span class="lbl">Состояние заявки</span>
         <select :value="token" @change="go">
@@ -48,7 +48,7 @@ async function reset() {
         </select>
       </label>
       <button class="reset" type="button" :disabled="resetting" @click="reset">
-        {{ resetting ? 'Сбрасываем…' : 'Сбросить демо' }}
+        {{ resetting ? 'Возвращаем…' : 'Вернуть исходное состояние' }}
       </button>
     </div>
   </div>
@@ -112,7 +112,8 @@ select {
     padding-top: 6px;
     padding-bottom: 6px;
   }
-  .lbl {
+  .lbl,
+  .wide {
     display: none;
   }
   .pick {

@@ -41,7 +41,7 @@ async function doConfirm() {
 
 function afterReset() {
   load()
-  notify('Демо сброшено: все сценарии в исходном состоянии')
+  notify('Исходное состояние восстановлено: все сценарии как в начале')
 }
 </script>
 
